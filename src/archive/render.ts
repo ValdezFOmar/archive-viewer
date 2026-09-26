@@ -83,13 +83,16 @@ function countLines(text: string): number {
 function displayPath(container: Element, path: Path): void {
     // 'Zero Width Space' to mark possible line breaks.
     const zws = '\u{200B}';
-    if (path.prefix !== '') {
+    const dirPath = path.directory ? path.toString() : path.prefix;
+    if (dirPath !== '') {
         const span = document.createElement('span');
         span.classList.add('text-zinc-400');
-        span.append(path.prefix.replaceAll('_', zws + '_' + zws));
+        span.append(dirPath.replaceAll('_', zws + '_' + zws));
         container.append(span);
     }
-    container.append(path.name.replaceAll('_', zws + '_' + zws));
+    if (!path.directory) {
+        container.append(path.name.replaceAll('_', zws + '_' + zws));
+    }
 }
 
 interface DisplayInfo {
@@ -118,12 +121,19 @@ export async function displayEntries(entries: EntryData[], info: DisplayInfo): P
         const pathContainer = clone.querySelector('.path')!;
         const downloadButton = clone.querySelector('a')!;
 
+        displayPath(pathContainer, path);
+
+        if (!content) {
+            downloadButton.remove();
+            entriesContainer.append(clone);
+            continue;
+        }
+
         const mimeType = content.type;
         const objUrl = URL.createObjectURL(content);
 
         downloadButton.href = objUrl;
         downloadButton.download = path.name;
-        displayPath(pathContainer, path);
 
         if (mimeType.startsWith('text')) {
             const text = await content.text();

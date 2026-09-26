@@ -13,23 +13,25 @@ export class Path {
     readonly name: string;
     readonly extension: string;
     readonly parents: readonly string[];
+    readonly directory: boolean;
 
-    constructor(path: string) {
-        const components = path.split('/');
-        const name = components.pop()!;
+    constructor(path: string, directory = false) {
+        const components = path.replace(/\/+$/, '').split('/');
+        const name = components.pop() ?? '';
         const [stem, extension] = splitFileName(name);
         this.#path = path;
         this.name = name;
         this.stem = stem;
         this.extension = extension;
         this.parents = components;
+        this.directory = directory;
     }
 
     /**
      * Part before the path's name.
      */
     get prefix(): string {
-        return this.#path.slice(0, this.#path.length - this.name.length);
+        return this.#path.replace(/[^/]+\/*$/, '');
     }
 
     /**
@@ -48,23 +50,36 @@ export class Path {
      */
     compare(other: Path): number {
         let sharedParents = 0;
-        let lastParentCmp = this.parents.length - other.parents.length;
         for (let i = 0; i < this.parents.length && i < other.parents.length; i++) {
-            lastParentCmp = naturalCompare(this.parents[i], other.parents[i]);
-            if (lastParentCmp !== 0) {
-                break;
+            const result = naturalCompare(this.parents[i], other.parents[i]);
+            if (result !== 0) {
+                return result;
             }
             sharedParents++;
         }
         if (this.parents.length === sharedParents && other.parents.length === sharedParents) {
+            if (this.directory !== other.directory) {
+                return this.directory ? 1 : -1;
+            }
             const result = naturalCompare(this.stem, other.stem);
             return result === 0 ? naturalCompare(this.extension, other.extension) : result;
         } else if (this.parents.length === sharedParents) {
+            if (this.directory) {
+                const result = naturalCompare(this.name, other.parents[sharedParents]);
+                return result === 0 ? -1 : result;
+            }
             return -1;
         } else if (other.parents.length === sharedParents) {
+            if (other.directory) {
+                const result = naturalCompare(this.parents[sharedParents], other.name);
+                return result === 0 ? 1 : result;
+            }
             return 1;
         } else {
-            return lastParentCmp;
+            // NOTE: Unreachable, the case where paths share some of their parents
+            // but neither shares all of them is handled by the return in the for loop.
+            // e.g. 'a/b/foo' 'a/c/bar'
+            throw new Error(`Can't compare '${this.#path}' with '${other.#path}}'`);
         }
     }
 
@@ -100,21 +115,16 @@ function naturalCompare(s1: string, s2: string): number {
 
 export interface EntryData {
     readonly path: Path;
-    readonly content: Blob;
+    readonly content?: Blob; // Empty for directories
 }
 
 export async function getEntriesWithData(httpReader: HttpReader): Promise<EntryData[] | undefined> {
     const zipReader = new ZipReader(httpReader);
     try {
-        const entries: FileEntry[] = [];
-        for await (const entry of zipReader.getEntriesGenerator()) {
-            if (!entry.directory) {
-                entries.push(entry);
-            }
-        }
+        const entries = await zipReader.getEntries();
         let password: string | undefined;
         const encryptedEntry = entries.find((entry) => entry.encrypted);
-        if (encryptedEntry) {
+        if (encryptedEntry && !encryptedEntry.directory) {
             password = await requestPassword(encryptedEntry);
             // user didn't provide a valid password, abort.
             if (!password) {
@@ -122,7 +132,10 @@ export async function getEntriesWithData(httpReader: HttpReader): Promise<EntryD
             }
         }
         const promises = entries.map(async (entry) => {
-            const path = new Path(entry.filename);
+            const path = new Path(entry.filename, entry.directory);
+            if (entry.directory) {
+                return { path };
+            }
             const mimeType = getMimeType(path.extension);
             const content = await entry.getData(new BlobWriter(mimeType), { password });
             return { content, path };
