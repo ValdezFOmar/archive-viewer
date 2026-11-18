@@ -76,7 +76,7 @@ const filePicker = document.querySelector<HTMLInputElement>('#file-picker')!;
 const view = document.querySelector<HTMLElement>('#archive-view')!;
 
 document.getElementById('focus-input')?.addEventListener('click', () => {
-    input.select();
+    input.value = '';
     input.focus();
 });
 

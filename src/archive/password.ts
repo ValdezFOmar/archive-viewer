@@ -4,6 +4,18 @@ const dialog = document.querySelector<HTMLDialogElement>('#archive-password-dial
 const dialogLabel = dialog.querySelector('label')!;
 const dialogInput = dialog.querySelector('input')!;
 
+const showButton = dialog.querySelector('#show-password')!;
+showButton.addEventListener('click', () => {
+    if (dialogInput.type === 'password') {
+        dialogInput.type = 'text';
+        showButton.children[0].textContent = 'visibility_off';
+    } else {
+        dialogInput.type = 'password';
+        showButton.children[0].textContent = 'visibility';
+    }
+    dialogInput.focus();
+});
+
 /**
  * Show a request for the archive password in a dialog.
  * Returns `undefined` if the user cancels or dismisses the dialog.
