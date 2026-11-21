@@ -36,9 +36,9 @@
                 class="group flex gap-1.5 rounded-lg border border-zinc-600 p-1.5 transition-colors focus-within:border-white hover:not-focus-within:border-zinc-400 has-disabled:opacity-50"
               >
                 <input
-                  type="text"
-                  name="url"
                   id="url"
+                  name="url"
+                  type="url"
                   pattern="https?://.*"
                   placeholder="https://example.com/archive.zip"
                   required
@@ -85,7 +85,8 @@
             <span></span>&middot;<span></span>
           </p>
         </header>
-        <ul class="archive-entries"></ul>
+        <ul class="archive-entries peer"></ul>
+        <p class="hidden p-2 text-center text-zinc-400 peer-empty:block">Archive has no entries.</p>
       </article>
     </template>
 
@@ -146,7 +147,9 @@
 
     <!-- display video player -->
     <template id="t-archive-entry-video">
-      <video controls class="w-full border border-zinc-800 object-contain"></video>
+      <div class="border border-zinc-800">
+        <video controls class="w-full object-contain"></video>
+      </div>
     </template>
 
     <button

@@ -61,16 +61,26 @@ const templates = Template.validate({
     entryExtract: document.querySelector('#t-archive-entry-extract'),
 });
 
+const numberFormat = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 2,
+    trailingZeroDisplay: 'stripIfInteger',
+});
+
+function formatCount(count: number, singular: string, plural: string): string {
+    const word = count === 1 ? singular : plural;
+    return `${numberFormat.format(count)} ${word}`;
+}
+
 function formatFileSize(bytes: number): string {
     if (bytes < 1024) {
-        return `${bytes} B`;
+        return `${numberFormat.format(bytes)} B`;
     }
     const kilobytes = bytes / 1024;
     if (kilobytes < 1024) {
-        return `${kilobytes.toFixed(1)} KB`;
+        return `${numberFormat.format(kilobytes)} KB`;
     }
     const megabytes = kilobytes / 1024;
-    return `${megabytes.toFixed(2)} MB`;
+    return `${numberFormat.format(megabytes)} MB`;
 }
 
 function countLines(text: string): number {
@@ -129,8 +139,8 @@ export async function displayEntries(entries: EntryData[], info: DisplayInfo): P
     const nameContainer = archiveContainer.querySelector('.archive-name')!;
 
     nameContainer.textContent = info.name;
-    detailsContainer.children[0].append(`${entries.length} File${entries.length === 1 ? '' : 's'}`);
-    detailsContainer.children[1].append(formatFileSize(info.size));
+    detailsContainer.children[0].textContent = formatCount(entries.length, 'file', 'files');
+    detailsContainer.children[1].textContent = formatFileSize(info.size);
 
     entries.sort((a, b) => a.path.compare(b.path));
 
