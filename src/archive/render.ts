@@ -144,7 +144,7 @@ export async function displayEntries(entries: EntryData[], info: DisplayInfo): P
 
     entries.sort((a, b) => a.path.compare(b.path));
 
-    for (const { content, path, date } of entries) {
+    for (const { content, path, date, isText } of entries) {
         const clone = templates.entry.clone();
         const container = clone.querySelector('li')!;
         const pathContainer = clone.querySelector('.path')!;
@@ -163,33 +163,7 @@ export async function displayEntries(entries: EntryData[], info: DisplayInfo): P
         downloadButton.href = objUrl;
         downloadButton.download = path.name;
 
-        if (mimeType.startsWith('text')) {
-            const text = await content.text();
-            if (text !== '' && text !== '\n' && text !== '\r\n') {
-                const node = templates.entryText.clone();
-                const pre = node.querySelector('pre')!;
-                const lines = node.querySelector('.lines')!;
-                const button = node.querySelector('button')!;
-                button.addEventListener('click', async () => {
-                    await navigator.clipboard.writeText(pre.innerText);
-                });
-                const lineCount = countLines(text);
-                lines.textContent = `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}`;
-                pre.textContent = text;
-                container.append(node);
-            }
-        } else if (IMAGE_MIME_TYPES.has(mimeType)) {
-            const node = templates.entryImage.clone();
-            const img = node.querySelector('img')!;
-            img.src = objUrl;
-            img.alt = `Contents of ${path}`;
-            container.append(node);
-        } else if (VIDEO_MIME_TYPES.has(mimeType)) {
-            const node = templates.entryVideo.clone();
-            const video = node.querySelector('video')!;
-            video.src = objUrl;
-            container.append(node);
-        } else if (mimeType === 'application/zip' || mimeType === 'application/x-cbz') {
+        if (mimeType === 'application/zip' || mimeType === 'application/x-cbz') {
             const node = templates.entryExtract.clone();
             const button = node.querySelector('button')!;
             downloadButton.before(button);
@@ -215,6 +189,31 @@ export async function displayEntries(entries: EntryData[], info: DisplayInfo): P
                 }
                 button.remove();
             });
+        } else if (IMAGE_MIME_TYPES.has(mimeType)) {
+            const node = templates.entryImage.clone();
+            const img = node.querySelector('img')!;
+            img.src = objUrl;
+            img.alt = `Contents of ${path}`;
+            container.append(node);
+        } else if (VIDEO_MIME_TYPES.has(mimeType)) {
+            const node = templates.entryVideo.clone();
+            const video = node.querySelector('video')!;
+            video.src = objUrl;
+            container.append(node);
+        } else if (isText) {
+            const text = await content.text();
+            if (text !== '' && text !== '\n' && text !== '\r\n') {
+                const node = templates.entryText.clone();
+                const pre = node.querySelector('pre')!;
+                const lines = node.querySelector('.lines')!;
+                const button = node.querySelector('button')!;
+                button.addEventListener('click', async () => {
+                    await navigator.clipboard.writeText(pre.innerText);
+                });
+                lines.textContent = formatCount(countLines(text), 'line', 'lines');
+                pre.textContent = text;
+                container.append(node);
+            }
         }
 
         entriesContainer.append(clone);

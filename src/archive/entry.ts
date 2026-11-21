@@ -1,4 +1,4 @@
-import { BlobWriter, type FileEntry, Reader, ZipReader, getMimeType } from '@zip.js/zip.js';
+import { type FileEntry, Reader, Uint8ArrayWriter, ZipReader, getMimeType } from '@zip.js/zip.js';
 import { requestPassword } from './password';
 
 export class Path {
@@ -92,10 +92,22 @@ function naturalCompare(s1: string, s2: string): number {
     return s1.localeCompare(s2, undefined, { numeric: true });
 }
 
+const TEXT_CHARS_SET = new Uint8Array(256);
+TEXT_CHARS_SET.fill(1, 7, 14);
+TEXT_CHARS_SET[27] = 1;
+TEXT_CHARS_SET.fill(1, 0x20, 0x7f);
+TEXT_CHARS_SET.fill(1, 0x80, 0x100);
+
+// Based on https://github.com/pre-commit/identify/blob/9648508bf76863f6e17d1ef5f82886a31fcb8ed7/identify/identify.py#L121-L132
+function isPlainText(bytes: Uint8Array): boolean {
+    return bytes.subarray(0, 1024).every((byte) => TEXT_CHARS_SET[byte]);
+}
+
 export interface EntryData {
     readonly path: Path;
     readonly date: Date;
     readonly content: Blob;
+    readonly isText: boolean;
 }
 
 export async function getEntriesWithData<T>(reader: Reader<T>): Promise<EntryData[] | undefined> {
@@ -120,8 +132,12 @@ export async function getEntriesWithData<T>(reader: Reader<T>): Promise<EntryDat
             const path = new Path(entry.filename);
             const date = entry.lastModDate;
             const mimeType = getMimeType(path.extension);
-            const content = await entry.getData(new BlobWriter(mimeType), { password });
-            return { content, path, date };
+            const bytes = await entry.getData(new Uint8ArrayWriter(), { password });
+            const isText = mimeType.startsWith('text/') || isPlainText(bytes);
+            const type =
+                mimeType === 'application/octet-stream' && isText ? 'text/plain' : mimeType;
+            const content = new Blob([bytes], { type });
+            return { content, path, date, isText };
         });
         const entriesWithData = await Promise.all(promises);
         return entriesWithData;
