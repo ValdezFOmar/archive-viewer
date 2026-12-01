@@ -15,7 +15,7 @@
   <body class="selection:bg-emerald-400/60 selection:text-white">
     <div class="mx-auto flex min-h-dvh max-w-180 grow flex-col">
       <header class="flex-none py-3 sm:py-6">
-        <h1 class="text-center font-mono text-2xl font-bold text-emerald-400 sm:text-3xl">Archive Viewer</h1>
+        <h1 class="text-center font-code text-2xl font-medium text-emerald-400 sm:text-3xl">Archive Viewer</h1>
       </header>
       <main class="grow">
         <section class="mb-2 px-2">
@@ -80,7 +80,7 @@
     <template id="t-archive">
       <article class="mb-4 rounded-lg border border-zinc-600">
         <header class="rounded-t-lg border-b border-zinc-600 bg-zinc-800 p-2">
-          <h2 class="archive-name text-center text-lg font-medium text-balance wrap-break-word sm:text-xl"></h2>
+          <h2 class="archive-name text-center font-code text-balance wrap-break-word sm:text-xl"></h2>
           <p class="archive-details flex justify-center gap-1 text-sm text-zinc-400 sm:text-base">
             <span></span>&middot;<span></span>
           </p>
@@ -95,7 +95,7 @@
       <li class="group border-t border-zinc-800 p-2 text-sm">
         <div class="flex items-center gap-2 not-only:mb-2">
           <div class="h-min grow pl-0.5">
-            <h3 class="path pretty mb-0.5 font-mono wrap-anywhere sm:text-base"></h3>
+            <h3 class="path mb-0.5 font-code wrap-anywhere sm:text-base"></h3>
             <div class="flex gap-1 text-xs text-zinc-400 sm:text-sm">
               <time></time>&middot;<span class="file-size"></span>
             </div>
@@ -125,7 +125,7 @@
           </button>
         </header>
         <div class="max-h-52 overflow-scroll rounded-b-sm bg-zinc-800 p-2 sm:max-h-100">
-          <pre class="font-mono text-sm whitespace-break-spaces tab-8 slashed-zero"></pre>
+          <pre class="font-code text-sm font-[350] wrap-break-word whitespace-break-spaces tab-8"></pre>
         </div>
       </article>
     </template>
@@ -181,7 +181,7 @@
                 value=""
                 required
                 autofocus
-                class="grow font-mono outline-0"
+                class="grow font-code outline-0"
               />
               <button id="show-password" type="button" class="flex-none cursor-pointer transition-colors select-none">
                 <span class="material-symbols-outlined block!" translate="no">visibility</span>

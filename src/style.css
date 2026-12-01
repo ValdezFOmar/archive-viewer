@@ -1,4 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Cascadia+Mono:ital,wght@0,200..700;1,200..700&display=swap');
 @import 'tailwindcss';
+
+/**
+ * Custom theme variables
+ */
+
+@theme {
+  --font-code: 'Cascadia Mono', monospace;
+}
 
 /**
  * 'accent-color' should be sufficient to color the progress bar,
