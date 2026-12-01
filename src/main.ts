@@ -20,9 +20,8 @@ window.addEventListener('scroll', () => {
         const listener = () => {
             button.hidden = true;
             button.classList.replace('opacity-0', 'opacity-100');
-            button.removeEventListener('transitionend', listener);
         };
-        button.addEventListener('transitionend', listener);
+        button.addEventListener('transitionend', listener, { once: true });
         button.classList.replace('opacity-100', 'opacity-0');
     }
 });
@@ -67,6 +66,15 @@ function guessName(url: URL, headers?: Headers): string {
     }
     const component = url.pathname.split('/').at(-1);
     return component ? decodeURIComponent(component) : url.href;
+}
+
+function getPassword(archiveUrl: string): string | undefined {
+    const location = new URL(window.location.href);
+    const url = location.searchParams.get('url');
+    const password = location.searchParams.get('password');
+    if (password && url && archiveUrl === url) {
+        return password;
+    }
 }
 
 const form = document.querySelector<HTMLFormElement>('#view-form')!;
@@ -136,7 +144,8 @@ form.addEventListener('submit', async (event) => {
         progress.value = 0;
         progress.classList.remove('invisible');
 
-        const entries = await getEntriesWithData(httpReader);
+        const password = getPassword(archiveUrl.href);
+        const entries = await getEntriesWithData(httpReader, password);
         if (!entries) {
             return;
         }
@@ -162,6 +171,7 @@ form.addEventListener('submit', async (event) => {
     const url = archiveUrl.href;
     if (history.state?.url !== url) {
         const location = new URL(window.location.href);
+        location.search = ''; // clear search parameters
         location.searchParams.set('url', url);
         history.pushState({ url }, '', location);
     }

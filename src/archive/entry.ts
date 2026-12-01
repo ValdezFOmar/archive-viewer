@@ -1,5 +1,5 @@
 import { type FileEntry, Reader, Uint8ArrayWriter, ZipReader, getMimeType } from '@zip.js/zip.js';
-import { requestPassword } from './password';
+import { checkPassword, requestPassword } from './password';
 
 export class Path {
     readonly #path: string;
@@ -110,7 +110,10 @@ export interface EntryData {
     readonly isText: boolean;
 }
 
-export async function getEntriesWithData<T>(reader: Reader<T>): Promise<EntryData[] | undefined> {
+export async function getEntriesWithData<T>(
+    reader: Reader<T>,
+    password?: string,
+): Promise<EntryData[] | undefined> {
     const zipReader = new ZipReader(reader, { filenameEncoding: 'utf-8' });
     try {
         const entries: FileEntry[] = [];
@@ -119,13 +122,14 @@ export async function getEntriesWithData<T>(reader: Reader<T>): Promise<EntryDat
                 entries.push(entry);
             }
         }
-        let password: string | undefined;
         const encryptedEntry = entries.find((entry) => entry.encrypted);
         if (encryptedEntry) {
-            password = await requestPassword(encryptedEntry);
-            // user didn't provide a valid password, abort.
-            if (!password) {
-                return;
+            if (!(password && (await checkPassword(encryptedEntry, password)))) {
+                password = await requestPassword(encryptedEntry);
+                // user didn't provide a valid password, abort.
+                if (!password) {
+                    return;
+                }
             }
         }
         const promises = entries.map(async (entry) => {

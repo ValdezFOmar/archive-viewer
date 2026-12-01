@@ -38,6 +38,18 @@ function hasMessage(value: unknown): value is { message: unknown } {
     return typeof value === 'object' && value !== null && 'message' in value;
 }
 
+export async function checkPassword(entry: zip.FileEntry, password: string): Promise<boolean> {
+    try {
+        await entry.getData(new zip.Writer(), { password, checkPasswordOnly: true });
+        return true;
+    } catch (error) {
+        if (hasMessage(error) && error.message === zip.ERR_INVALID_PASSWORD) {
+            return false;
+        }
+        throw error;
+    }
+}
+
 const PASSWORD_MESSAGE = 'Enter archive password:';
 const INVALID_PASSWORD_MESSAGE = 'Invalid password, try again:';
 
@@ -45,22 +57,15 @@ const INVALID_PASSWORD_MESSAGE = 'Invalid password, try again:';
  * Repeatedly request for the entry's password until it succeeds or the request is canceled.
  */
 export async function requestPassword(entry: zip.FileEntry): Promise<string | undefined> {
-    const writer = new zip.BlobWriter();
     let message = PASSWORD_MESSAGE;
     while (true) {
         const password = await showDialog(message);
         if (!password) {
             return undefined;
         }
-        try {
-            await entry.getData(writer, { password, checkPasswordOnly: true });
+        if (await checkPassword(entry, password)) {
             return password;
-        } catch (error) {
-            if (hasMessage(error) && error.message === zip.ERR_INVALID_PASSWORD) {
-                message = INVALID_PASSWORD_MESSAGE;
-            } else {
-                throw error;
-            }
         }
+        message = INVALID_PASSWORD_MESSAGE;
     }
 }
