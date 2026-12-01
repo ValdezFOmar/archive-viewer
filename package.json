@@ -13,20 +13,20 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/language-server": "^0.16.0",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "@typescript/lib-dom": "npm:@types/web",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "^6.0.2",
-    "typescript-eslint": "^8.72.2",
-    "vite": "^8.3.8"
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@zip.js/zip.js": "^2.24.0",
-    "content-disposition": "^3.0.0",
+    "@zip.js/zip.js": "^2.25.0",
+    "content-disposition": "^3.1.0",
     "tailwindcss": "^4.3.5"
   },
   "prettier": {
