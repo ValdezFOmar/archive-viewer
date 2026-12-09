@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth bg-zinc-900 text-white">
+<html lang="en" class="scrollbar-thumb-zinc-200/50 scroll-smooth bg-zinc-900 text-white">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,27 +13,27 @@
   </head>
 
   <body class="selection:bg-emerald-400/60 selection:text-white">
-    <div class="mx-auto flex min-h-dvh max-w-180 grow flex-col">
-      <header class="flex-none py-3 sm:py-6">
-        <h1 class="text-center font-code text-2xl font-medium text-emerald-400 sm:text-3xl">Archive Viewer</h1>
+    <div class="mx-auto flex min-h-dvh max-w-200 grow flex-col">
+      <header class="flex-none py-3 md:py-6">
+        <h1 class="text-center font-code text-2xl font-medium text-emerald-400 md:text-3xl">Archive Viewer</h1>
       </header>
       <main class="grow">
         <section class="mb-2 px-2">
-          <h2 class="mb-0.5 text-center text-sm text-zinc-400 sm:text-base">View file or URL</h2>
-          <form id="view-form" class="flex items-center gap-2">
+          <h2 class="mb-0.5 text-center text-sm text-zinc-400 md:text-base">View file or URL</h2>
+          <form id="view-form" class="flex items-center justify-center gap-2">
             <div class="flex-none">
               <label
                 for="file-picker"
-                class="block w-full rounded-lg border border-emerald-400 p-1.5 text-emerald-400 transition-colors select-none focus-within:border-white focus-within:bg-zinc-600 focus-within:text-white hover:border-white hover:text-white has-disabled:opacity-50"
+                class="block w-full rounded-lg border border-zinc-600 p-1.5 text-zinc-400 transition-colors select-none focus-within:border-white focus-within:bg-zinc-600 focus-within:text-white hover:border-zinc-400 hover:bg-zinc-600/50 hover:text-white has-disabled:opacity-50"
               >
                 <span class="material-symbols-outlined block!" translate="no">file_open</span>
                 <input id="file-picker" name="file" type="file" accept="application/zip" class="sr-only" />
               </label>
             </div>
-            <div class="grow">
+            <div class="max-w-150 grow">
               <label for="url" class="sr-only">Archive URL</label>
               <div
-                class="group flex gap-1.5 rounded-lg border border-zinc-600 p-1.5 transition-colors focus-within:border-white hover:not-focus-within:border-zinc-400 has-disabled:opacity-50"
+                class="group flex gap-2 rounded-lg border border-zinc-600 p-1.5 pl-2.5 transition-colors focus-within:border-zinc-400 focus-within:bg-zinc-800 hover:border-zinc-400 has-disabled:opacity-50"
               >
                 <input
                   id="url"
@@ -42,7 +42,7 @@
                   pattern="https?://.*"
                   placeholder="https://example.com/archive.zip"
                   required
-                  class="peer grow mask-linear-from-90% outline-0 not-focus:mask-linear-90 placeholder:text-zinc-600"
+                  class="peer grow outline-0 not-focus:mask-r-from-90% placeholder:text-zinc-400/50"
                 />
                 <button
                   id="focus-input"
@@ -63,7 +63,7 @@
         </section>
         <div id="archive-view" class="opacity-100 transition-opacity inert:opacity-50"></div>
       </main>
-      <footer class="flex-none pt-12 pb-3 text-sm text-zinc-400 sm:text-base">
+      <footer class="flex-none pt-12 pb-3 text-sm text-zinc-400 md:text-base">
         <div class="text-center">
           <a
             href="https://github.com/ValdezFOmar/archive-viewer"
@@ -80,8 +80,8 @@
     <template id="t-archive">
       <article class="mb-4 rounded-lg border border-zinc-600">
         <header class="rounded-t-lg border-b border-zinc-600 bg-zinc-800 p-2">
-          <h2 class="archive-name text-center font-code text-balance wrap-break-word sm:text-xl"></h2>
-          <p class="archive-details flex justify-center gap-1 text-sm text-zinc-400 sm:text-base">
+          <h2 class="archive-name text-center font-code text-balance wrap-break-word md:text-xl"></h2>
+          <p class="archive-details flex justify-center gap-1 text-sm text-zinc-400 md:text-base">
             <span></span>&middot;<span></span>
           </p>
         </header>
@@ -95,8 +95,8 @@
       <li class="group border-t border-zinc-800 p-2 text-sm">
         <div class="flex items-center gap-2 not-only:mb-2">
           <div class="h-min grow pl-0.5">
-            <h3 class="path mb-0.5 font-code wrap-anywhere sm:text-base"></h3>
-            <div class="flex gap-1 text-xs text-zinc-400 sm:text-sm">
+            <h3 class="path mb-0.5 font-code wrap-anywhere md:text-base"></h3>
+            <div class="flex gap-1 text-xs text-zinc-400 md:text-sm">
               <time></time>&middot;<span class="file-size"></span>
             </div>
           </div>
@@ -111,21 +111,21 @@
 
     <!-- display text contents -->
     <template id="t-archive-entry-text">
-      <article class="rounded-sm border border-zinc-600 sm:text-base">
-        <header class="flex items-center gap-2 border-b border-zinc-600 p-2">
+      <article class="rounded-sm border border-zinc-600 text-sm md:text-base">
+        <header class="flex items-center gap-2 border-b border-zinc-600 p-2 pl-4">
           <div class="h-min grow">
-            <h4 class="mr-3 ml-1 inline-block">Content</h4>
-            <span class="lines text-sm text-zinc-400">0 lines</span>
+            <h4 class="mr-3 inline-block">Content</h4>
+            <span class="lines text-zinc-400">0 lines</span>
           </div>
           <button
             type="button"
-            class="flex-none rounded-sm border border-emerald-400 px-2 py-1 text-emerald-400 transition-colors select-none hover:border-white hover:text-white focus:border-white focus:bg-zinc-600 focus:text-white"
+            class="flex-none rounded-sm border border-white px-2 py-1 text-white transition-colors select-none hover:bg-zinc-600/50 focus:bg-zinc-600"
           >
             Copy
           </button>
         </header>
-        <div class="max-h-52 overflow-scroll rounded-b-sm bg-zinc-800 p-2 sm:max-h-100">
-          <pre class="font-code text-sm font-[350] wrap-break-word whitespace-break-spaces tab-8"></pre>
+        <div class="max-h-52 overflow-scroll rounded-b-sm bg-zinc-800 p-4 md:max-h-100">
+          <pre class="font-code text-sm font-[350] wrap-break-word whitespace-break-spaces tab-8 text-zinc-200"></pre>
         </div>
       </article>
     </template>
@@ -166,9 +166,9 @@
       closedby="none"
       class="mx-auto mt-10 w-11/12 max-w-100 rounded-4xl bg-zinc-800 text-white shadow-2xl/30 backdrop:bg-black/35"
     >
-      <div class="px-8 py-4 sm:text-lg">
+      <div class="px-8 py-4 md:text-lg">
         <header class="py-4 text-center">
-          <h2 class="text-xl font-medium sm:text-2xl">Password required</h2>
+          <h2 class="text-xl font-medium md:text-2xl">Password required</h2>
         </header>
         <form method="dialog">
           <div class="mb-4">
@@ -188,7 +188,7 @@
               </button>
             </div>
           </div>
-          <div class="flex justify-end gap-2 pr-1 text-center text-sm font-bold sm:text-base">
+          <div class="flex justify-end gap-2 pr-1 text-center text-sm font-bold md:text-base">
             <button
               id="cancel"
               type="button"
