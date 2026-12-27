@@ -14,12 +14,9 @@
  * but it does not work currently.
  */
 
-::-moz-progress-bar,
-::-webkit-progress-value {
-  background-color: var(--color-emerald-400);
-}
-
-:indeterminate::-moz-progress-bar,
-:indeterminate::-webkit-progress-value {
-  background-color: var(--color-amber-400);
+@custom-variant progress-bar {
+  &::-moz-progress-bar,
+  &::-webkit-progress-value {
+    @slot;
+  }
 }

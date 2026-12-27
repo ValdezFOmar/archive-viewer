@@ -18,7 +18,7 @@
         <h1 class="text-center font-code text-2xl font-medium text-emerald-400 md:text-3xl">Archive Viewer</h1>
       </header>
       <main class="grow">
-        <section class="mb-2 px-2">
+        <section class="mx-auto mb-2 max-w-170 px-2">
           <h2 class="mb-0.5 text-center text-sm text-zinc-400 md:text-base">View file or URL</h2>
           <form id="view-form" class="flex items-center justify-center gap-2">
             <div class="flex-none">
@@ -30,7 +30,7 @@
                 <input id="file-picker" name="file" type="file" accept="application/zip" class="sr-only" />
               </label>
             </div>
-            <div class="max-w-150 grow">
+            <div class="grow">
               <label for="url" class="sr-only">Archive URL</label>
               <div
                 class="group flex gap-2 rounded-lg border border-zinc-600 p-1.5 pl-2.5 transition-colors focus-within:border-zinc-400 focus-within:bg-zinc-800 hover:border-zinc-400 has-disabled:opacity-50"
@@ -55,11 +55,17 @@
             </div>
             <button id="view-button" form="view-form" type="submit" class="sr-only">View</button>
           </form>
-          <progress
-            max="1"
-            value="0"
-            class="invisible h-2 w-full rounded-full bg-zinc-600 accent-emerald-400 indeterminate:accent-amber-400"
-          ></progress>
+          <div id="progress-container" class="invisible">
+            <progress
+              id="download-bar"
+              max="1"
+              value="0"
+              class="h-2 w-full rounded-full bg-zinc-600 progress-bar:bg-emerald-400 indeterminate:progress-bar:bg-amber-400"
+            ></progress>
+            <label for="download-bar" class="block text-center text-xs text-zinc-400 italic md:text-sm">
+              Downloading 10 MB
+            </label>
+          </div>
         </section>
         <div id="archive-view" class="opacity-100 transition-opacity inert:opacity-50"></div>
       </main>

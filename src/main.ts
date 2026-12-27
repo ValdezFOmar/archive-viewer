@@ -1,7 +1,7 @@
 import { BlobReader, HttpReader } from '@zip.js/zip.js';
 import { parse } from 'content-disposition';
 import { getEntriesWithData } from './archive/entry';
-import { displayEntries } from './archive/render';
+import { displayEntries, formatFileSize } from './archive/render';
 import './style.css';
 
 const scrollTopButton = document.getElementById('scroll-top')!;
@@ -16,7 +16,7 @@ window.addEventListener('scroll', () => {
         const isDocumentTallEnough = documentHeight > viewportHeight * 2;
         const hasScrolledFarEnough = window.scrollY > viewportHeight * 0.75;
         button.hidden = !(isDocumentTallEnough && hasScrolledFarEnough);
-    } else if (window.scrollY === 0) {
+    } else if (window.scrollY <= 10) {
         const listener = () => {
             button.hidden = true;
             button.classList.replace('opacity-0', 'opacity-100');
@@ -27,28 +27,38 @@ window.addEventListener('scroll', () => {
 });
 
 // NOTE: Always consume the response, otherwise it could cause performance/memory problems.
-async function updateProgressBar(progress: HTMLProgressElement, response: Response) {
-    if (response.body) {
-        const contentLength = response.headers.get('Content-Length');
-        const totalBytes = contentLength ? Number.parseInt(contentLength, 10) : null;
-        if (totalBytes) {
+async function displayProgress(response: Response) {
+    const container = document.getElementById('progress-container')!;
+    const progress = container.querySelector('progress')!;
+    const label = container.querySelector('label')!;
+
+    const contentLength = response.headers.get('Content-Length');
+    const totalBytes = contentLength ? Number.parseInt(contentLength, 10) : null;
+
+    progress.max = 1;
+    progress.value = 0;
+    container.classList.remove('invisible');
+    try {
+        if (response.body && totalBytes) {
             progress.max = totalBytes;
+            label.textContent = `Downloading ${formatFileSize(totalBytes)}`;
+
+            const reader = response.body.getReader();
+            while (true) {
+                const { value: bytes, done } = await reader.read();
+                if (done) {
+                    break;
+                }
+                progress.value += bytes.length;
+            }
         } else {
             progress.removeAttribute('value'); // make progress indeterminate
+            label.textContent = 'Downloading Archive';
+            await response.blob();
         }
-        let bytes = 0;
-        const reader = response.body.getReader();
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) {
-                break;
-            }
-            bytes += value.length;
-            // updating 'value' only makes sense when there's a know 'max'
-            if (totalBytes) {
-                progress.value = bytes;
-            }
-        }
+    } finally {
+        container.classList.add('invisible');
+        label.textContent = '';
     }
 }
 
@@ -121,7 +131,6 @@ form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     let headers: Headers | undefined;
-    const progress = document.querySelector('progress')!;
     const archiveUrl = new URL(input.value);
     const httpReader = new HttpReader(archiveUrl, {
         fetch: async (input, init) => {
@@ -129,7 +138,7 @@ form.addEventListener('submit', async (event) => {
             const response = await fetch(input, init);
             if (isGet && response.ok) {
                 headers = response.headers;
-                updateProgressBar(progress, response.clone());
+                displayProgress(response.clone());
             }
             return response;
         },
@@ -140,9 +149,6 @@ form.addEventListener('submit', async (event) => {
         input.disabled = true;
         button.disabled = true;
         filePicker.disabled = true;
-        progress.max = 1;
-        progress.value = 0;
-        progress.classList.remove('invisible');
 
         const password = getPassword(archiveUrl.href);
         const entries = await getEntriesWithData(httpReader, password);
@@ -160,9 +166,6 @@ form.addEventListener('submit', async (event) => {
         input.disabled = false;
         button.disabled = false;
         filePicker.disabled = false;
-        progress.max = 1;
-        progress.value = 0;
-        progress.classList.add('invisible');
     }
 
     // NOTE:

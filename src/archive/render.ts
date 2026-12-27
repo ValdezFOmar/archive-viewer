@@ -71,7 +71,7 @@ function formatCount(count: number, singular: string, plural: string): string {
     return `${numberFormat.format(count)} ${word}`;
 }
 
-function formatFileSize(bytes: number): string {
+export function formatFileSize(bytes: number): string {
     if (bytes < 1024) {
         return `${numberFormat.format(bytes)} B`;
     }
