@@ -41,25 +41,18 @@ export class Path {
      *  `>0` when `self > other`
      */
     compare(other: Path): number {
-        let sharedParents = 0;
-        let lastParentCmp = this.parents.length - other.parents.length;
-        for (let i = 0; i < this.parents.length && i < other.parents.length; i++) {
-            lastParentCmp = naturalCompare(this.parents[i], other.parents[i]);
-            if (lastParentCmp !== 0) {
-                break;
+        const length = Math.min(this.parents.length, other.parents.length);
+        for (let i = 0; i < length; i++) {
+            const result = naturalCompare(this.parents[i], other.parents[i]);
+            if (result !== 0) {
+                return result;
             }
-            sharedParents++;
         }
-        if (this.parents.length === sharedParents && other.parents.length === sharedParents) {
-            const result = naturalCompare(this.stem, other.stem);
-            return result === 0 ? naturalCompare(this.extension, other.extension) : result;
-        } else if (this.parents.length === sharedParents) {
-            return -1;
-        } else if (other.parents.length === sharedParents) {
-            return 1;
-        } else {
-            return lastParentCmp;
+        if (this.parents.length !== other.parents.length) {
+            return this.parents.length - other.parents.length;
         }
+        const result = naturalCompare(this.stem, other.stem);
+        return result === 0 ? naturalCompare(this.extension, other.extension) : result;
     }
 
     toString(): string {
@@ -114,7 +107,10 @@ export async function getEntriesWithData<T>(
     reader: Reader<T>,
     password?: string,
 ): Promise<EntryData[] | undefined> {
-    const zipReader = new ZipReader(reader, { filenameEncoding: 'utf-8' });
+    const zipReader = new ZipReader(reader, {
+        filenameEncoding: 'utf-8',
+        filenameValidation: 'tolerant',
+    });
     try {
         const entries: FileEntry[] = [];
         for await (const entry of zipReader.getEntriesGenerator()) {
